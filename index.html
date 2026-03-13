@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekmenu Planner</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #f5f0e8;
+      --green: #2d5a27;
+      --green-light: #4a8c42;
+      --green-pale: #e8f0e6;
+      --orange: #d4622a;
+      --brown: #3d2b1f;
+      --gray: #8a8276;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--cream);
+      color: var(--brown);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: 
+        radial-gradient(circle at 20% 20%, rgba(45,90,39,0.06) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(212,98,42,0.05) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 56px;
+      animation: fadeDown 0.7s ease both;
+    }
+
+    .header-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--orange);
+      background: rgba(212,98,42,0.1);
+      border: 1px solid rgba(212,98,42,0.2);
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 6vw, 52px);
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+
+    header p {
+      font-size: 16px;
+      color: var(--gray);
+      font-weight: 300;
+      max-width: 420px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Divider */
+    .divider {
+      width: 48px;
+      height: 3px;
+      background: var(--orange);
+      margin: 24px auto 0;
+      border-radius: 2px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 36px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(45,90,39,0.1);
+      box-shadow: 0 2px 20px rgba(61,43,31,0.06);
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+    .card:nth-child(4) { animation-delay: 0.4s; }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title .icon {
+      width: 36px;
+      height: 36px;
+      background: var(--green-pale);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--gray);
+      margin-bottom: 24px;
+      padding-left: 46px;
+    }
+
+    /* Form elements */
+    .field {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--brown);
+      margin-bottom: 8px;
+      letter-spacing: 0.01em;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    input[type="email"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid #e0d9cf;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: var(--brown);
+      background: var(--cream);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      appearance: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green-light);
+      box-shadow: 0 0 0 3px rgba(74,140,66,0.12);
+      background: var(--white);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+      line-height: 1.5;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a8276' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      padding-right: 40px;
+      cursor: pointer;
+    }
+
+    /* Budget row */
+    .budget-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* Days grid */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .day-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-item input[type="checkbox"] {
+      display: none;
+    }
+
+    .day-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .day-box {
+      width: 44px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1.5px solid #e0d9cf;
+      background: var(--cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gray);
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .day-box .day-letter {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--brown);
+    }
+
+    input[type="checkbox"]:checked + .day-label .day-box {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+
+    input[type="checkbox"]:checked + .day-label .day-box .day-letter {
+      color: white;
+    }
+
+    input[type="checkbox"]:checked + .day-label .day-box .day-check {
+      display: block;
+    }
+
+    .day-box:hover {
+      border-color: var(--green-light);
+      background: var(--green-pale);
+    }
+
+    input[type="checkbox"]:checked + .day-label .day-box:hover {
+      background: var(--green-light);
+    }
+
+    /* Notes per day */
+    .day-notes {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .day-notes.visible {
+      display: block;
+    }
+
+    .day-note-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .day-note-badge {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--green);
+      background: var(--green-pale);
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      min-width: 36px;
+      text-align: center;
+    }
+
+    .day-note-row input {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+
+    /* Delivery */
+    .delivery-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* Submit */
+    .submit-btn {
+      width: 100%;
+      padding: 18px;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      animation: fadeUp 0.6s 0.5s ease both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+    }
+
+    .submit-btn:hover {
+      background: var(--green-light);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(45,90,39,0.3);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Success */
+    .success-banner {
+      display: none;
+      background: var(--green-pale);
+      border: 1.5px solid rgba(45,90,39,0.2);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      margin-top: 20px;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .success-banner.visible {
+      display: block;
+    }
+
+    .success-banner .check {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    .success-banner h3 {
+      font-family: 'Playfair Display', serif;
+      color: var(--green);
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .success-banner p {
+      font-size: 14px;
+      color: var(--gray);
+    }
+
+    /* Helper text */
+    .helper {
+      font-size: 12px;
+      color: var(--gray);
+      margin-top: 6px;
+    }
+
+    /* Budget symbol */
+    .input-prefix {
+      position: relative;
+    }
+
+    .input-prefix span {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray);
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .input-prefix input {
+      padding-left: 28px;
+    }
+
+    /* Animations */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mobile */
+    @media (max-width: 480px) {
+      .card { padding: 24px 20px; }
+      .days-grid { gap: 5px; }
+      .day-box { width: 38px; height: 42px; }
+      .budget-row, .delivery-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <div class="header-tag">Wekelijkse planner</div>
+      <h1>Jouw weekmenu</h1>
+      <p>Vul hieronder in wat je nodig hebt — de rest regelen wij automatisch.</p>
+      <div class="divider"></div>
+    </header>
+
+    <form id="boodschappenForm">
+
+      <!-- Kaart 1: Basisinfo -->
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">👥</span>
+          Basisinformatie
+        </div>
+        <p class="card-desc">Hoeveel mensen eten er mee?</p>
+
+        <div class="budget-row">
+          <div class="field">
+            <label for="aantalPersonen">Aantal personen</label>
+            <input type="number" id="aantalPersonen" name="aantalPersonen" min="1" max="12" value="2" required />
+          </div>
+          <div class="field">
+            <label for="dieetwensen">Dieetwensen</label>
+            <select id="dieetwensen" name="dieetwensen">
+              <option value="geen">Geen specifiek</option>
+              <option value="vegetarisch">Vegetarisch</option>
+              <option value="veganistisch">Veganistisch</option>
+              <option value="glutenvrij">Glutenvrij</option>
+              <option value="lactosevrij">Lactosevrij</option>
+              <option value="halal">Halal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="allergieën">Allergieën of extra wensen (optioneel)</label>
+          <input type="text" id="allergieën" name="allergieën" placeholder="bijv. geen noten, weinig vlees, snel klaar..." />
+        </div>
+      </div>
+
+      <!-- Kaart 2: Dagen -->
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">📅</span>
+          Beschikbare dagen
+        </div>
+        <p class="card-desc">Welke dagen moet er gekookt worden?</p>
+
+        <div class="days-grid">
+          <div class="day-item">
+            <input type="checkbox" id="ma" name="dagen" value="maandag" checked />
+            <label class="day-label" for="ma">
+              <div class="day-box"><span class="day-letter">M</span></div>
+            </label>
+          </div>
+          <div class="day-item">
+            <input type="checkbox" id="di" name="dagen" value="dinsdag" checked />
+            <label class="day-label" for="di">
+              <div class="day-box"><span class="day-letter">D</span></div>
+            </label>
+          </div>
+          <div class="day-item">
+            <input type="checkbox" id="wo" name="dagen" value="woensdag" checked />
+            <label class="day-label" for="wo">
+              <div class="day-box"><span class="day-letter">W</span></div>
+            </label>
+          </div>
+          <div class="day-item">
+            <input type="checkbox" id="do" name="dagen" value="donderdag" />
+            <label class="day-label" for="do">
+              <div class="day-box"><span class="day-letter">D</span></div>
+            </label>
+          </div>
+          <div class="day-item">
+            <input type="checkbox" id="vr" name="dagen" value="vrijdag" checked />
+            <label class="day-label" for="vr">
+              <div class="day-box"><span class="day-letter">V</span></div>
+            </label>
+          </div>
+          <div class="day-item">
+            <input type="checkbox" id="za" name="dagen" value="zaterdag" />
+            <label class="day-label" for="za">
+              <div class="day-box"><span class="day-letter">Z</span></div>
+            </label>
+          </div>
+          <div class="day-item">
+            <input type="checkbox" id="zo" name="dagen" value="zondag" />
+            <label class="day-label" for="zo">
+              <div class="day-box"><span class="day-letter">Z</span></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Opmerkingen per dag -->
+        <div class="day-notes" id="dayNotes">
+          <p class="helper" style="margin-bottom:12px;">Bijzonderheden per dag (optioneel):</p>
+          <div id="dayNoteFields"></div>
+        </div>
+      </div>
+
+      <!-- Kaart 3: Budget -->
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">💶</span>
+          Budget
+        </div>
+        <p class="card-desc">Hoeveel wil je maximaal uitgeven?</p>
+
+        <div class="budget-row">
+          <div class="field">
+            <label for="budget">Weekbudget</label>
+            <div class="input-prefix">
+              <span>€</span>
+              <input type="number" id="budget" name="budget" min="20" max="500" value="80" step="5" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="kookTijd">Max. bereidingstijd</label>
+            <select id="kookTijd" name="kookTijd">
+              <option value="30">Max. 30 minuten</option>
+              <option value="45" selected>Max. 45 minuten</option>
+              <option value="60">Max. 60 minuten</option>
+              <option value="90">Geen voorkeur</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kaart 4: Bezorging -->
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">🚚</span>
+          Bezorging
+        </div>
+        <p class="card-desc">Wanneer wil je de boodschappen ontvangen?</p>
+
+        <div class="delivery-grid">
+          <div class="field">
+            <label for="bezorgdag">Bezorgdag</label>
+            <select id="bezorgdag" name="bezorgdag">
+              <option value="maandag">Maandag</option>
+              <option value="dinsdag">Dinsdag</option>
+              <option value="woensdag" selected>Woensdag</option>
+              <option value="donderdag">Donderdag</option>
+              <option value="vrijdag">Vrijdag</option>
+              <option value="zaterdag">Zaterdag</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bezorgtijdstip">Tijdslot</label>
+            <select id="bezorgtijdstip" name="bezorgtijdstip">
+              <option value="07:00-09:00">07:00 – 09:00</option>
+              <option value="09:00-11:00">09:00 – 11:00</option>
+              <option value="11:00-13:00">11:00 – 13:00</option>
+              <option value="13:00-15:00">13:00 – 15:00</option>
+              <option value="15:00-17:00" selected>15:00 – 17:00</option>
+              <option value="17:00-19:00">17:00 – 19:00</option>
+              <option value="19:00-21:00">19:00 – 21:00</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">Jouw e-mailadres (voor het weekoverzicht)</label>
+          <input type="email" id="email" name="email" placeholder="jouw@email.nl" required />
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn">
+        <span>🛒</span> Weekmenu aanmaken
+      </button>
+
+    </form>
+
+    <div class="success-banner" id="successBanner">
+      <div class="check">✅</div>
+      <h3>Gelukt!</h3>
+      <p>Je weekmenu wordt samengesteld. Je ontvangt zo dadelijk een e-mail met je recepten en boodschappenlijst.</p>
+    </div>
+
+  </div>
+
+  <script>
+    // --- Webhook URL: vervang dit met jouw Make webhook URL ---
+    const WEBHOOK_URL = 'https://hook.eu1.make.com/JOUW_WEBHOOK_URL_HIER';
+
+    // Dag labels voor notities
+    const dagLabels = {
+      maandag: 'Ma', dinsdag: 'Di', woensdag: 'Wo',
+      donderdag: 'Do', vrijdag: 'Vr', zaterdag: 'Za', zondag: 'Zo'
+    };
+
+    // Update dag-notities velden dynamisch
+    function updateDayNotes() {
+      const checked = [...document.querySelectorAll('input[name="dagen"]:checked')].map(el => el.value);
+      const container = document.getElementById('dayNoteFields');
+      const notesSection = document.getElementById('dayNotes');
+
+      container.innerHTML = '';
+
+      if (checked.length === 0) {
+        notesSection.classList.remove('visible');
+        return;
+      }
+
+      notesSection.classList.add('visible');
+
+      checked.forEach(dag => {
+        const row = document.createElement('div');
+        row.className = 'day-note-row';
+        row.innerHTML = `
+          <span class="day-note-badge">${dagLabels[dag]}</span>
+          <input type="text" name="notitie_${dag}" placeholder="bijv. snel recept, geen vlees..." />
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    document.querySelectorAll('input[name="dagen"]').forEach(cb => {
+      cb.addEventListener('change', updateDayNotes);
+    });
+
+    updateDayNotes();
+
+    // Form submit
+    document.getElementById('boodschappenForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const btn = document.querySelector('.submit-btn');
+      btn.textContent = '⏳ Bezig...';
+      btn.disabled = true;
+
+      // Verzamel alle form data
+      const formData = new FormData(this);
+      const data = {};
+
+      // Basisvelden
+      data.aantalPersonen = formData.get('aantalPersonen');
+      data.dieetwensen = formData.get('dieetwensen');
+      data.allergieën = formData.get('allergieën') || '';
+      data.budget = formData.get('budget');
+      data.kookTijd = formData.get('kookTijd');
+      data.bezorgdag = formData.get('bezorgdag');
+      data.bezorgtijdstip = formData.get('bezorgtijdstip');
+      data.email = formData.get('email');
+
+      // Geselecteerde dagen
+      data.beschikbareDagen = [...document.querySelectorAll('input[name="dagen"]:checked')].map(el => el.value);
+
+      // Notities per dag
+      data.notitiesPerDag = {};
+      data.beschikbareDagen.forEach(dag => {
+        const notitie = formData.get(`notitie_${dag}`);
+        if (notitie) data.notitiesPerDag[dag] = notitie;
+      });
+
+      try {
+        await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+          mode: 'no-cors'
+        });
+
+        // Toon succes
+        document.getElementById('boodschappenForm').style.display = 'none';
+        document.getElementById('successBanner').classList.add('visible');
+
+      } catch (err) {
+        btn.innerHTML = '<span>🛒</span> Weekmenu aanmaken';
+        btn.disabled = false;
+        alert('Er ging iets mis. Controleer je webhook URL en probeer opnieuw.');
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
